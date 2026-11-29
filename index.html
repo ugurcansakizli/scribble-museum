@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scribble Museum — Collaborative VR & Desktop Art Museum</title>
+  <meta name="description" content="A cosy four-floor VR and desktop art museum where friends paint, sculpt, print, and wander together." />
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <link rel="apple-touch-icon" href="assets/icon.png" />
+  <meta property="og:title" content="Scribble Museum" />
+  <meta property="og:description" content="Paint, sculpt, print, and explore a sunlit four-floor museum with friends in VR or on desktop." />
+  <meta property="og:image" content="assets/promo_04.png" />
+  <style>
+    :root {
+      --cream: #F9F2E0;
+      --cream-deep: #F1E5C9;
+      --card: #FFFBF0;
+      --walnut: #2E1F14;
+      --walnut-soft: #5B4331;
+      --gold: #C68B2C;
+      --gold-dark: #A56F1A;
+      --coral: #E05A47;
+      --sky: #3D9BE9;
+      --border: rgba(46, 31, 20, 0.12);
+      --shadow: 0 12px 32px rgba(46, 31, 20, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--cream);
+      color: var(--walnut);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle warm top accent ribbon echoing the logo's brushstroke */
+    .top-ribbon {
+      height: 5px;
+      background: linear-gradient(90deg, var(--coral) 0%, var(--gold) 50%, var(--sky) 100%);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Hero */
+    header.hero {
+      text-align: center;
+      padding: 44px 0 56px;
+    }
+
+    .hero-logo {
+      width: min(520px, 88vw);
+      height: auto;
+      display: block;
+      margin: 0 auto 12px;
+      border-radius: 12px;
+    }
+
+    .tagline {
+      font-size: clamp(1.08rem, 2.2vw, 1.32rem);
+      color: var(--walnut-soft);
+      max-width: 660px;
+      margin: 0 auto 34px;
+      font-weight: 450;
+    }
+
+    /* Download cards */
+    .downloads {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      max-width: 880px;
+      margin: 0 auto 18px;
+    }
+
+    @media (max-width: 780px) {
+      .downloads { grid-template-columns: 1fr; max-width: 420px; }
+    }
+
+    .dl-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      background: var(--card);
+      color: var(--walnut);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 18px 20px;
+      box-shadow: var(--shadow);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+      position: relative;
+    }
+
+    .dl-btn:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold);
+      box-shadow: 0 18px 36px rgba(46, 31, 20, 0.13);
+    }
+
+    .dl-btn.recommended {
+      background: linear-gradient(180deg, #FFFDF7 0%, #FDF3DC 100%);
+      border-color: var(--gold);
+    }
+
+    .dl-badge {
+      position: absolute;
+      top: -11px;
+      background: var(--gold);
+      color: #FFFBF0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .dl-btn.recommended .dl-badge { display: inline-block; }
+
+    .dl-icon {
+      width: 34px;
+      height: 34px;
+      color: var(--walnut);
+      margin-bottom: 4px;
+    }
+
+    .dl-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .dl-meta {
+      font-size: 0.85rem;
+      color: var(--walnut-soft);
+    }
+
+    .dl-cta {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--walnut);
+      color: #FFFBF0;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 999px;
+      transition: background 0.15s ease;
+    }
+
+    .dl-btn.recommended .dl-cta,
+    .dl-btn:hover .dl-cta {
+      background: var(--gold-dark);
+    }
+
+    .sub-note {
+      font-size: 0.88rem;
+      color: var(--walnut-soft);
+      margin-top: 12px;
+    }
+
+    .sub-note a {
+      color: var(--gold-dark);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(165, 111, 26, 0.35);
+    }
+
+    .sub-note a:hover { border-bottom-color: var(--gold-dark); }
+
+    /* Sections */
+    section {
+      padding: 44px 0;
+    }
+
+    .section-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.55rem, 3vw, 2.05rem);
+      text-align: center;
+      margin-bottom: 10px;
+      color: var(--walnut);
+    }
+
+    .section-sub {
+      text-align: center;
+      color: var(--walnut-soft);
+      max-width: 600px;
+      margin: 0 auto 30px;
+      font-size: 0.98rem;
+    }
+
+    /* Gallery */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 920px) {
+      .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      .gallery { grid-template-columns: 1fr; }
+    }
+
+    figure.shot {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: zoom-in;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    figure.shot:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 34px rgba(46, 31, 20, 0.14);
+    }
+
+    figure.shot img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+    }
+
+    figure.shot figcaption {
+      padding: 12px 15px 14px;
+      font-size: 0.9rem;
+      color: var(--walnut-soft);
+    }
+
+    figure.shot figcaption strong {
+      display: block;
+      color: var(--walnut);
+      font-size: 0.96rem;
+      margin-bottom: 2px;
+    }
+
+    /* Features */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 920px) {
+      .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 560px) {
+      .features { grid-template-columns: 1fr; }
+    }
+
+    .feat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      box-shadow: 0 6px 20px rgba(46, 31, 20, 0.05);
+    }
+
+    .feat-card h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+      color: var(--walnut);
+    }
+
+    .feat-card p {
+      font-size: 0.92rem;
+      color: var(--walnut-soft);
+    }
+
+    /* Install steps */
+    .install-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .install-grid { grid-template-columns: 1fr; }
+    }
+
+    .install-card {
+      background: var(--cream-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+    }
+
+    .install-card h3 {
+      font-size: 1rem;
+      margin-bottom: 8px;
+      color: var(--walnut);
+    }
+
+    .install-card ol {
+      padding-left: 18px;
+      font-size: 0.9rem;
+      color: var(--walnut-soft);
+    }
+
+    .install-card li { margin-bottom: 5px; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 16, 11, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 24px;
+      z-index: 1000;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox img {
+      max-width: min(1280px, 94vw);
+      max-height: 80vh;
+      border-radius: 12px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+
+    .lightbox-cap {
+      color: #F9F2E0;
+      margin-top: 14px;
+      font-size: 0.98rem;
+      text-align: center;
+    }
+
+    .lb-btn {
+      position: fixed;
+      background: rgba(255, 251, 240, 0.14);
+      color: #FFFBF0;
+      border: 1px solid rgba(255, 251, 240, 0.25);
+      border-radius: 999px;
+      width: 44px;
+      height: 44px;
+      font-size: 1.35rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease;
+    }
+
+    .lb-btn:hover { background: rgba(255, 251, 240, 0.28); }
+    .lb-close { top: 20px; right: 24px; }
+    .lb-prev { left: 20px; top: 50%; transform: translateY(-50%); }
+    .lb-next { right: 20px; top: 50%; transform: translateY(-50%); }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 36px 0 48px;
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+      font-size: 0.88rem;
+      color: var(--walnut-soft);
+    }
+
+    footer a {
+      color: var(--gold-dark);
+      text-decoration: none;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-ribbon"></div>
+
+  <div class="container">
+    <header class="hero">
+      <img class="hero-logo" src="assets/logo.png" alt="Scribble Museum" />
+      <p class="tagline">
+        A cosy four-floor VR &amp; desktop art museum where friends paint, sculpt in 3D &amp; stone, pull etching prints, and relax together.
+      </p>
+
+      <div class="downloads" id="download-grid">
+        <!-- Windows -->
+        <a class="dl-btn" data-os="windows" data-file="ScribbleMuseum-Windows.zip" href="#">
+          <span class="dl-badge">For Your Device</span>
+          <svg class="dl-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M3 5.5 10.5 4.4v7.1H3V5.5zm0 13 7.5 1.1v-7.1H3v6zm8.5 1.2L21 21v-8.5h-9.5v7.2zm0-15.4v7.2H21V3l-9.5 1.3z"/>
+          </svg>
+          <span class="dl-title">Windows</span>
+          <span class="dl-meta">Desktop &amp; PCVR (OpenXR) · 64-bit</span>
+          <span class="dl-cta">Download .zip</span>
+        </a>
+
+        <!-- macOS -->
+        <a class="dl-btn" data-os="macos" data-file="ScribbleMuseum-macOS.zip" href="#">
+          <span class="dl-badge">For Your Device</span>
+          <svg class="dl-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M16.36 12.76c-.02-2.06 1.68-3.05 1.76-3.1-0.96-1.4-2.45-1.59-2.98-1.61-1.26-.13-2.47.74-3.11.74-.64 0-1.63-.72-2.68-.7-1.38.02-2.65.8-3.36 2.04-1.44 2.49-.37 6.18 1.03 8.2.69.99 1.5 2.1 2.57 2.06 1.03-.04 1.42-.67 2.67-.67 1.25 0 1.6.67 2.69.65 1.11-.02 1.81-1.01 2.49-2 .79-1.15 1.11-2.26 1.13-2.32-.03-.01-2.18-.84-2.21-3.29zM14.3 6.53c.57-.69.95-1.65.85-2.61-.82.03-1.82.55-2.41 1.24-.53.61-.99 1.59-.86 2.53.92.07 1.85-.47 2.42-1.16z"/>
+          </svg>
+          <span class="dl-title">macOS</span>
+          <span class="dl-meta">Universal (Apple Silicon &amp; Intel)</span>
+          <span class="dl-cta">Download .zip</span>
+        </a>
+
+        <!-- Steam Frame / Linux ARM64 -->
+        <a class="dl-btn" data-os="linux" data-file="ScribbleMuseum-SteamFrame-LinuxARM64.zip" href="#">
+          <span class="dl-badge">For Your Device</span>
+          <svg class="dl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="7" width="20" height="10" rx="3"/>
+            <path d="M9 17l1.5-2.5h3L15 17"/>
+            <circle cx="7.5" cy="12" r="1.5"/>
+            <circle cx="16.5" cy="12" r="1.5"/>
+          </svg>
+          <span class="dl-title">Steam Frame</span>
+          <span class="dl-meta">Standalone VR · Linux ARM64</span>
+          <span class="dl-cta">Download .zip</span>
+        </a>
+      </div>
+
+      <p class="sub-note">
+        Download once — built-in signed auto-updates keep you current automatically.
+        <a id="all-releases-link" href="#" target="_blank" rel="noopener">View all releases &amp; notes &rarr;</a>
+      </p>
+    </header>
+
+    <section aria-labelledby="gallery-heading">
+      <h2 class="section-title" id="gallery-heading">Inside the Museum</h2>
+      <p class="section-sub">Click any screenshot to view it full-screen.</p>
+
+      <div class="gallery" id="gallery">
+        <figure class="shot" data-index="0">
+          <img src="assets/promo_01.png" alt="Friends painting a colorful mural together in the 2D Painting Studio" loading="lazy" />
+          <figcaption><strong>2D Painting Studio</strong>Wet-mixing brushes, watercolours, and rollers on shared canvases.</figcaption>
+        </figure>
+        <figure class="shot" data-index="1">
+          <img src="assets/promo_02.png" alt="Friends sculpting glowing 3D ribbons in mid-air inside the 3D Drawing Studio" loading="lazy" />
+          <figcaption><strong>3D Drawing Studio</strong>Sculpt luminous ribbons in mid-air and print physical miniatures.</figcaption>
+        </figure>
+        <figure class="shot" data-index="2">
+          <img src="assets/promo_03.png" alt="Visitors admiring paintings and sculptures under the sunlit glass dome of the Main Gallery" loading="lazy" />
+          <figcaption><strong>Grand Dome Gallery</strong>Wander four floors of visitor artwork beneath the sunlit glass dome.</figcaption>
+        </figure>
+        <figure class="shot" data-index="3">
+          <img src="assets/promo_04.png" alt="Friends chatting over coffee by the limestone fountain outside Scribble Museum" loading="lazy" />
+          <figcaption><strong>Garden, Fountain &amp; Café</strong>Grab a coffee, blow bubbles, and stroll the sunlit museum grounds.</figcaption>
+        </figure>
+        <figure class="shot" data-index="4">
+          <img src="assets/promo_05.png" alt="Two friends carving marble together in the Stone Sculpting Studio" loading="lazy" />
+          <figcaption><strong>Stone Sculpting Studio</strong>Carve marble, granite, basalt, and soapstone with chisels and rasps.</figcaption>
+        </figure>
+        <figure class="shot" data-index="5">
+          <img src="assets/promo_06.png" alt="Friends plein-air painting a glowing sunset seascape on the wooden seaside pier" loading="lazy" />
+          <figcaption><strong>Seaside Pier at Sunset</strong>Paint plein-air over the ocean as the sky shifts from noon to starlight.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="features-heading">
+      <h2 class="section-title" id="features-heading">Built to Create Together</h2>
+      <p class="section-sub">Drop in solo or invite friends — VR and desktop players share the same sunlit world.</p>
+      <div class="features">
+        <div class="feat-card">
+          <h3>Paint, Sculpt &amp; Print</h3>
+          <p>Dedicated 2D, 3D, clay, stone-carving, and multi-pass copperplate etching &amp; woodblock printmaking studios.</p>
+        </div>
+        <div class="feat-card">
+          <h3>Public &amp; Private Rooms</h3>
+          <p>Open public studios on Floor 2, calm invite-only rooms on Floor 3, or curate your own East Pavilion Private Gallery.</p>
+        </div>
+        <div class="feat-card">
+          <h3>Living World &amp; Acoustics</h3>
+          <p>Dynamic day/night cycle, rain and snow, garden wildlife, and floor-aware room acoustics with proximity voice chat.</p>
+        </div>
+        <div class="feat-card">
+          <h3>Export &amp; Keep Your Art</h3>
+          <p>Save high-resolution PNG prints, export 3D &amp; stone sculptures as `.glb`, and submit pieces to the Main Gallery.</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="install-heading">
+      <h2 class="section-title" id="install-heading">Quick Start</h2>
+      <div class="install-grid">
+        <div class="install-card">
+          <h3>Windows</h3>
+          <ol>
+            <li>Download and unzip <strong>ScribbleMuseum-Windows.zip</strong>.</li>
+            <li>Double-click <strong>ScribbleMuseum.exe</strong> (runs in VR if a headset is active, or desktop automatically).</li>
+            <li>If SmartScreen asks, click <em>More info &rarr; Run anyway</em>.</li>
+          </ol>
+        </div>
+        <div class="install-card">
+          <h3>macOS</h3>
+          <ol>
+            <li>Download and unzip <strong>ScribbleMuseum-macOS.zip</strong>.</li>
+            <li>Move <strong>Scribble Museum.app</strong> into Applications.</li>
+            <li>Right-click &rarr; <em>Open</em> the first time to launch.</li>
+          </ol>
+        </div>
+        <div class="install-card">
+          <h3>Steam Frame</h3>
+          <ol>
+            <li>Unzip <strong>ScribbleMuseum-SteamFrame-LinuxARM64.zip</strong> onto your headset.</li>
+            <li>Add <strong>ScribbleMuseum.arm64</strong> as a non-Steam game (or launch from Desktop Mode).</li>
+            <li>Future updates download automatically inside the game.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        <strong>Scribble Museum</strong> &middot; Latest release: <span id="version-label">v0.76.1</span> &middot;
+        <a id="footer-releases" href="#" target="_blank" rel="noopener">GitHub Releases</a>
+      </p>
+    </footer>
+  </div>
+
+  <!-- Full-screen screenshot lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+    <button class="lb-btn lb-close" id="lb-close" aria-label="Close">&times;</button>
+    <button class="lb-btn lb-prev" id="lb-prev" aria-label="Previous screenshot">&#8249;</button>
+    <img id="lb-img" src="" alt="" />
+    <p class="lightbox-cap" id="lb-cap"></p>
+    <button class="lb-btn lb-next" id="lb-next" aria-label="Next screenshot">&#8250;</button>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURE ONCE: set your GitHub "username/repository" here!
+    // =========================================================================
+    const GITHUB_REPO = "ugurcansakizli/scribble-museum";
+
+    const latestBase = `https://github.com/${GITHUB_REPO}/releases/latest/download/`;
+    const releasesUrl = `https://github.com/${GITHUB_REPO}/releases`;
+
+    document.querySelectorAll(".dl-btn").forEach((btn) => {
+      const file = btn.getAttribute("data-file");
+      btn.href = latestBase + file;
+    });
+    document.getElementById("all-releases-link").href = releasesUrl;
+    document.getElementById("footer-releases").href = releasesUrl;
+
+    // Auto-highlight the visitor's platform
+    const ua = navigator.userAgent.toLowerCase();
+    let detected = "windows";
+    if (ua.includes("mac os") || ua.includes("macintosh")) detected = "macos";
+    else if (ua.includes("linux") && !ua.includes("android")) detected = "linux";
+    const recBtn = document.querySelector(`.dl-btn[data-os="${detected}"]`);
+    if (recBtn) recBtn.classList.add("recommended");
+
+    // Lightbox gallery
+    const shots = Array.from(document.querySelectorAll("figure.shot"));
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lb-img");
+    const lbCap = document.getElementById("lb-cap");
+    let current = 0;
+
+    function showShot(idx) {
+      current = (idx + shots.length) % shots.length;
+      const img = shots[current].querySelector("img");
+      const cap = shots[current].querySelector("figcaption").innerText.replace(/\n+/g, " — ");
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lbCap.textContent = cap;
+      lb.classList.add("open");
+    }
+
+    shots.forEach((fig, i) => fig.addEventListener("click", () => showShot(i)));
+    document.getElementById("lb-close").addEventListener("click", () => lb.classList.remove("open"));
+    document.getElementById("lb-prev").addEventListener("click", () => showShot(current - 1));
+    document.getElementById("lb-next").addEventListener("click", () => showShot(current + 1));
+    lb.addEventListener("click", (e) => { if (e.target === lb) lb.classList.remove("open"); });
+    document.addEventListener("keydown", (e) => {
+      if (!lb.classList.contains("open")) return;
+      if (e.key === "Escape") lb.classList.remove("open");
+      if (e.key === "ArrowLeft") showShot(current - 1);
+      if (e.key === "ArrowRight") showShot(current + 1);
+    });
+  </script>
+</body>
+</html>
