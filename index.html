@@ -177,6 +177,23 @@
 
     .sub-note a:hover { border-bottom-color: var(--gold-dark); }
 
+    .discord-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 20px;
+      padding: 11px 24px;
+      border-radius: 999px;
+      background: #5865F2;
+      color: #fff;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: var(--shadow);
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+
+    .discord-btn:hover { background: #4752C4; transform: translateY(-2px); }
+
     /* Sections */
     section {
       padding: 44px 0;
@@ -433,6 +450,11 @@
         Download once — built-in signed auto-updates keep you current automatically.
         <a id="all-releases-link" href="#" target="_blank" rel="noopener">View all releases &amp; notes &rarr;</a>
       </p>
+
+      <a class="discord-btn" href="https://discord.gg/sFnvewrAwF" target="_blank" rel="noopener">
+        <img src="https://cdn.simpleicons.org/discord/FFFFFF" alt="" width="22" height="22" onerror="this.remove()" />
+        Join our Discord
+      </a>
     </header>
 
     <section aria-labelledby="gallery-heading">
@@ -523,7 +545,8 @@
     <footer>
       <p>
         <strong>Scribble Museum</strong> &middot; Latest release: <span id="version-label">v0.76.1</span> &middot;
-        <a id="footer-releases" href="#" target="_blank" rel="noopener">GitHub Releases</a>
+        <a id="footer-releases" href="#" target="_blank" rel="noopener">GitHub Releases</a> &middot;
+        <a href="https://discord.gg/sFnvewrAwF" target="_blank" rel="noopener">Discord</a>
       </p>
     </footer>
   </div>
